@@ -48,14 +48,37 @@ function phoneFix() {
   return bestFix(fixes);
 }
 
+// When the dev server is asleep (the daemon's LRU cap stops idle dev servers), the
+// daemon itself holds the port and answers every connection with its "Starting…"
+// page: 503 + Retry-After, while it boots the real server. That means "ask again in
+// a moment", not failure — and the request never reached our server, so repeating a
+// POST /start cannot park twice. On 2026-11-01 a voice "start parking" died here on
+// `response.json()` of that HTML page.
+const STARTING_WAIT_MS = 60_000;
+
 async function api(path, init) {
-  const response = await fetch(API + path, {
-    ...init,
-    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(90_000),
-  });
-  const body = await response.json();
-  return { status: response.status, body };
+  const deadline = Date.now() + STARTING_WAIT_MS;
+  for (;;) {
+    const response = await fetch(API + path, {
+      ...init,
+      headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(90_000),
+    });
+    const retryAfter = Number(response.headers.get("retry-after"));
+    if (response.status === 503 && retryAfter > 0) {
+      await response.body?.cancel();
+      if (Date.now() + retryAfter * 1000 > deadline) {
+        throw new Error(`the shchuna server on ${API} did not finish starting within ${STARTING_WAIT_MS / 1000} seconds`);
+      }
+      await new Promise((r) => setTimeout(r, retryAfter * 1000));
+      continue;
+    }
+    const text = await response.text();
+    if (!(response.headers.get("content-type") ?? "").includes("application/json")) {
+      throw new Error(`the shchuna server answered ${path} with HTTP ${response.status} and no JSON: ${text.slice(0, 120)}`);
+    }
+    return { status: response.status, body: JSON.parse(text) };
+  }
 }
 
 function out(code, obj) {
