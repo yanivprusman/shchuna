@@ -177,6 +177,19 @@ export async function startParking(args: {
     },
   });
   const message = data.Message ?? null;
+  // 2026-11-02 and 2026-11-03: Cello answered Status 200 with no ParkStatus and the
+  // parking HAD started — reported to the driver as a refusal both times. Until the
+  // real shape is known, log every start reply, and settle an answer without a
+  // ParkStatus by asking Cello what is running for this car instead of guessing.
+  console.log(`[cello] StartParking reply: ${JSON.stringify(data)}`);
+  if (typeof data.ParkStatus !== "number") {
+    const running = (await activeSessions()).find((s) => s.carNumber === car);
+    if (running) return { kind: "started", message, session: running };
+    return {
+      kind: "refused",
+      message: message ?? `Cello's reply had no ParkStatus (keys: ${Object.keys(data).join(", ")}) and nothing is running for ${car}`,
+    };
+  }
   switch (data.ParkStatus) {
     case 1:
       return { kind: "started", message, session: data.Session ? toSession(data.Session) : null };
