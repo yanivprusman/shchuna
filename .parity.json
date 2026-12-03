@@ -1,0 +1,33 @@
+{
+ "pairs": [
+  {
+   "name": "app",
+   "web": [
+    "app",
+    "lib"
+   ],
+   "phone": [
+    "mobile"
+   ]
+  }
+ ],
+ "webOnly": {},
+ "phoneOnly": {},
+ "baseline": {
+  "app": {
+   "web": [],
+   "phone": [
+    "back-to-live",
+    "cancel-parking",
+    "cancel-start-*",
+    "clear-search",
+    "confirm-parking",
+    "confirm-start-*",
+    "refresh",
+    "start-parking-*",
+    "street-search",
+    "toggle-other-zones"
+   ]
+  }
+ }
+}
