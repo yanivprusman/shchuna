@@ -17,6 +17,8 @@ data class Address(
     val neighborhood: String?,
     val quarter: String?,
     val city: String?,
+    /** "מועצה אזורית בני שמעון" when the point is in one; city is then the village. */
+    val regionalCouncil: String?,
     val subdistrict: String?,
     val district: String?,
     val postcode: String?,

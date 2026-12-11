@@ -121,7 +121,7 @@ class WhereApi(
         val a = j.getJSONObject("address")
         val address = Address(
             street = a.str("street"), houseNumber = a.str("houseNumber"), neighborhood = a.str("neighborhood"),
-            quarter = a.str("quarter"), city = a.str("city"), subdistrict = a.str("subdistrict"),
+            quarter = a.str("quarter"), city = a.str("city"), regionalCouncil = a.str("regionalCouncil"), subdistrict = a.str("subdistrict"),
             district = a.str("district"), postcode = a.str("postcode"), place = a.str("place"),
         )
         val locality = j.optJSONObject("locality")?.let { l ->

@@ -630,6 +630,8 @@ private fun FactsCard(where: Where) {
     val facts = listOfNotNull(
         (a.place ?: where.landmarks.firstOrNull())?.let { "ליד" to it },
         a.quarter?.let { "רובע" to it },
+        // The town card names the council when the registry answered; otherwise say it here.
+        a.regionalCouncil?.takeIf { where.locality?.regionalCouncil == null }?.let { "מועצה" to it },
         where.neighborhoods.filter { it != a.neighborhood && it != a.quarter }.joinToString(", ").ifBlank { null }?.let { "ידוע גם כ" to it },
         a.subdistrict?.let { "נפה" to it },
         a.district?.let { "מחוז" to it },
